@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#103e38">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Consultório">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Consultório Médico Virtual</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f3460'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23fff'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: app shell for one-hand use. Navy brand band on top, one column below it
+   (search, then the symptom list as a single grouped surface), the result as a
+   sheet, and a three-item tab bar at the bottom: Consultar, Histórico, SAMU 192.
+   Dark first, taken from the original desktop palette; light theme derived from it. */
+:root {
+  --bg: #1a1a2e;
+  --panel: #16213e;
+  --panel-2: #1f2c52;
+  --field: #0d0d1a;
+  --line: #2a3760;
+  --fg: #eaeaea;
+  --fg-2: #a9b1cf;
+  --brand: #103e38;
+  --brand-2: #c4d2f0;
+  --on-brand: #ffffff;
+  --on-brand-soft: rgba(255, 255, 255, 0.14);
+  --primary: #2677b5;
+  --on-primary: #ffffff;
+  --link: #7ab8ee;
+  --focus: #8cc6ff;
+  --sos-text: #ff8096;
+  --sos-tint: rgba(214, 32, 63, 0.18);
+  --solid-red: #c0392b;
+  --on-solid: #ffffff;
+  --leve: #5ee0a0;
+  --leve-bg: #12382b;
+  --mod: #f5b84a;
+  --mod-bg: #3a2c10;
+  --alta: #ff8c84;
+  --alta-bg: #451a1f;
+  --alert-bg: #3a1b27;
+  --alert-line: #7d2f45;
+  --alert-fg: #ffc2ca;
+  --shadow: none;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #eef1f8;
+    --panel: #ffffff;
+    --panel-2: #e6ebf6;
+    --field: #ffffff;
+    --line: #d5dbea;
+    --fg: #131a33;
+    --fg-2: #525b78;
+    --primary: #1f65a6;
+    --link: #1f65a6;
+    --focus: #1f65a6;
+    --sos-text: #c8173a;
+    --sos-tint: rgba(200, 23, 58, 0.09);
+    --leve: #146c43;
+    --leve-bg: #dff3e8;
+    --mod: #8a4b00;
+    --mod-bg: #fcecd0;
+    --alta: #b3261e;
+    --alta-bg: #fce4e1;
+    --alert-bg: #fff0ee;
+    --alert-line: #f0b4ae;
+    --alert-fg: #8f1d17;
+    --shadow: 0 1px 2px rgba(19, 26, 51, 0.06), 0 6px 20px rgba(19, 26, 51, 0.06);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #eef1f8;
+  --panel: #ffffff;
+  --panel-2: #e6ebf6;
+  --field: #ffffff;
+  --line: #d5dbea;
+  --fg: #131a33;
+  --fg-2: #525b78;
+  --primary: #1f65a6;
+  --link: #1f65a6;
+  --focus: #1f65a6;
+  --sos-text: #c8173a;
+  --sos-tint: rgba(200, 23, 58, 0.09);
+  --leve: #146c43;
+  --leve-bg: #dff3e8;
+  --mod: #8a4b00;
+  --mod-bg: #fcecd0;
+  --alta: #b3261e;
+  --alta-bg: #fce4e1;
+  --alert-bg: #fff0ee;
+  --alert-line: #f0b4ae;
+  --alert-fg: #8f1d17;
+  --shadow: 0 1px 2px rgba(19, 26, 51, 0.06), 0 6px 20px rgba(19, 26, 51, 0.06);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea, a { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+a { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.ic {
+  width: 20px; height: 20px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- topo ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--brand);
+  z-index: 10;
+}
+.top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 11;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.top-in { display: flex; align-items: center; gap: 12px; padding-block: 12px; }
+.mark {
+  display: grid; place-items: center; flex: none;
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--on-brand-soft);
+}
+.mark .ic { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+.brand { min-width: 0; }
+.brand h1 { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 700; }
+.brand p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.3; color: var(--brand-2); }
+
+/* ---------- conteúdo ---------- */
+.main { padding-block: 16px calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+.search { display: flex; gap: 8px; align-items: stretch; }
+.field {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
+  height: 48px; padding: 0 6px 0 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--fg-2);
+}
+.field:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
+.field input {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; background: transparent; color: var(--fg);
+  font-size: 16px; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.field input::placeholder { color: var(--fg-2); opacity: 0.9; }
+.field input::-webkit-search-cancel-button,
+.field input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.icon-btn {
+  display: grid; place-items: center; flex: none;
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--fg-2);
+}
+.icon-btn:active { background: var(--panel-2); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 18px;
+  border: 1px solid transparent; border-radius: 12px;
+  font-size: 16px; font-weight: 600; line-height: 1.1;
+  text-decoration: none; white-space: nowrap;
+}
+.btn:active { filter: brightness(1.12); }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn-danger { background: var(--solid-red); color: var(--on-solid); }
+
+.status { margin: 12px 2px 0; font-size: 14px; color: var(--fg-2); }
+
+.list-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 24px 2px 8px;
+}
+.list-head h2 {
+  margin: 0; font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2);
+}
+.muted { font-size: 13px; color: var(--fg-2); }
+
+.list {
+  list-style: none; margin: 0; padding: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.list li + li { border-top: 1px solid var(--line); }
+.row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 58px; padding: 10px 14px;
+  background: transparent; border: 0; text-align: left; color: var(--fg);
+}
+.row:active { background: var(--panel-2); }
+.row:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .row:hover { background: var(--panel-2); } }
+.row-icon { flex: none; width: 30px; font-size: 24px; line-height: 1; text-align: center; }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.row-title { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.row-sub { font-size: 13px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.chev { width: 18px; height: 18px; color: var(--fg-2); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 3px 10px 3px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap;
+}
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.leve { color: var(--leve); background: var(--leve-bg); }
+.pill.moderada { color: var(--mod); background: var(--mod-bg); }
+.pill.alta { color: var(--alta); background: var(--alta-bg); }
+
+.empty {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+  padding: 18px 16px;
+  border: 1px dashed var(--line); border-radius: 14px;
+  color: var(--fg-2);
+}
+.empty p { margin: 0; }
+.foot { margin: 20px 2px 0; font-size: 13px; color: var(--fg-2); }
+
+/* ---------- resultado ---------- */
+.back { min-height: 44px; padding: 0 16px 0 12px; margin-bottom: 12px; font-size: 15px; }
+.sheet {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 16px;
+  box-shadow: var(--shadow);
+}
+.r-head { display: flex; align-items: center; gap: 14px; }
+.r-icon { flex: none; font-size: 44px; line-height: 1; }
+.r-titles { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.r-titles h2 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.r-titles h2:focus { outline: none; }
+.note { margin: 14px 0 0; font-size: 14px; color: var(--fg-2); }
+
+.alert {
+  margin-top: 16px; padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--alert-bg);
+  border: 1px solid var(--alert-line);
+  color: var(--alert-fg);
+  font-weight: 600; line-height: 1.4;
+}
+.alert p { margin: 0; }
+.alert.strong {
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--solid-red); border-color: transparent; color: var(--on-solid);
+}
+.alert.strong .btn-call { align-self: flex-start; background: var(--on-solid); color: var(--solid-red); }
+
+.sec { margin-top: 22px; }
+.sec h3 {
+  margin: 0 0 6px; font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2);
+}
+.sec p { margin: 0; }
+.bul { list-style: none; margin: 0; padding: 0; }
+.bul li { position: relative; padding: 6px 0 6px 18px; }
+.bul li::before {
+  content: ""; position: absolute; left: 3px; top: 1.05em;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--link);
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 5px 12px; border-radius: 999px; background: var(--panel-2); font-size: 14px; }
+.aviso {
+  margin: 24px 0 0; padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px; line-height: 1.5; color: var(--fg-2);
+}
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.actions .btn { flex: 1 1 140px; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; }
+.confirm span { flex: 1 1 100%; font-weight: 600; }
+.confirm .btn { flex: 1 1 120px; }
+.share-text {
+  display: block; width: 100%; min-height: 220px; margin-top: 12px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--field); color: var(--fg);
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
+/* ---------- barra inferior ---------- */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 12;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabs-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-block: 6px; }
+.tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 52px; padding: 4px 6px;
+  border: 0; border-radius: 10px; background: transparent;
+  color: var(--fg-2); font-size: 12px; font-weight: 600; line-height: 1.2;
+  text-decoration: none;
+}
+.tab .ic { width: 22px; height: 22px; }
+.tab[aria-current="page"] { background: var(--panel-2); color: var(--fg); }
+.tab-sos { background: var(--sos-tint); color: var(--sos-text); }
+
+.toast {
+  position: fixed; left: 50%; z-index: 20;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 32px);
+  padding: 10px 16px; border-radius: 999px;
+  background: var(--fg); color: var(--bg);
+  font-size: 14px; font-weight: 600; text-align: center;
+  opacity: 0; pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+</style><style>
+:root,:root[data-theme],:root:not([data-theme=dark]){
+--bg:#f7f6f1;--panel:#fffefa;--panel-2:#edf4ef;--fg:#153a35;--fg-2:#556963;--field:white;--line:#e2e5dd;--primary:#11584c;--link:#146055;--focus:#ad813d;--brand:#fffefa;--brand-2:#526b64;--on-brand:var(--fg);--shadow:0 6px 22px #142f2306;--sos-text:#a03230;--sos-tint:#fff0ed}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+--bg:#0d1e1c;--panel:#152c29;--panel-2:#21433d;--fg:#eff6ef;--fg-2:#b3c9c3;--field:#10221e;--line:#2b4540;--primary:#27675a;--link:#95dacb;--brand:#152c29;--brand-2:#b3c9c3;--sos-text:#ffaaa0;--sos-tint:#452a29}}
+.wrap{max-width:1032px}
+.top{border-bottom:1px solid var(--line)}
+.top-in{padding-block:17px}
+.mark{width:44px;height:44px;border-radius:50%;background:#103e38;color:#edcf94;outline:1px solid #c9ad76;outline-offset:-4px}
+.mark .ic{stroke:currentColor;fill:none;stroke-width:1.6}
+.brand h1,.list-head h2,.r-titles h2,.hero h2{font:normal 23px/1.2 Georgia,serif;letter-spacing:-.025em;text-transform:none;color:inherit}
+.brand p{font-size:13px}
+.main{padding-top:28px}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:linear-gradient(115deg,#0c3733,#145249 75%,#22685c);padding:38px 44px 42px;color:#fffdf5}
+.wave{position:absolute;right:0;top:0;height:100%;width:61%;stroke:#e8ce95;fill:none;stroke-width:.85;opacity:.52;z-index:-1}
+.hero h2{font-size:clamp(30px,4vw,43px);margin:0 0 24px}
+.search{max-width:615px;background:#fffefa;border-radius:12px;padding:6px;box-shadow:0 4px 14px #081e1922;--fg:#153a35;--fg-2:#516660;--panel-2:#edf4ef}
+.field{background:transparent;border:0}
+.search .btn{background:#e7c990;color:#173832;border-radius:8px;padding-inline:26px}
+.btn:hover{filter:brightness(.95)}
+.list-head{margin:30px 1px 14px}
+.list-head h2{font-size:26px}
+.list,.sheet,.empty{box-shadow:var(--shadow);border-radius:16px}
+.row{min-height:72px;padding:12px 18px;transition:background .15s}
+.row-icon,.r-icon{display:grid;place-items:center;width:40px;height:40px;background:var(--panel-2);color:var(--link);border-radius:50%}
+.r-icon{width:54px;height:54px}
+.r-icon .ic{width:28px;height:28px}
+.ic{stroke-width:1.65}
+.row-title{font-size:15px}
+.pill{font-size:11.5px}
+.pill:before{width:5px;height:5px}
+.chev{opacity:.7}
+.r-titles h2{font-size:30px}
+#view-result,#view-history{max-width:740px;margin:auto}
+.tab[aria-current=page]{color:var(--link)}
+@media(min-width:800px){
+.tabs{position:static;margin-left:auto;border:0;background:transparent}
+.tabs-in{display:flex;padding:0;gap:10px}
+.tab{flex-direction:row;gap:8px;font-size:14px;min-height:42px;padding:0 16px;border-radius:24px}
+.tab .ic{width:18px;height:18px}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#list li:nth-child(2){border:0}
+#list li:nth-child(even){border-left:1px solid var(--line)}
+.row{height:100%}
+.main{padding-bottom:32px}
+}
+@media(max-width:799px){
+.tabs{color:var(--fg)}
+.top-in{padding-block:12px}
+.main{padding-top:16px}
+.hero{padding:26px 18px}
+.hero h2{margin-bottom:18px}
+.wave{opacity:.28}
+.list-head{margin:22px 0 10px}
+.list-head h2{font-size:23px}
+}
+@media(max-width:540px){
+.brand h1{font-size:20px}.brand p{font-size:12px}
+.hero{padding:23px 14px 16px;border-radius:16px}
+.hero h2{font-size:clamp(21px,6.3vw,31px)}
+.search{padding:4px;gap:2px}
+.field{padding:0 0 0 6px;gap:4px;height:44px}
+.search .btn{padding-inline:12px;min-height:44px;font-size:14px}
+.row{gap:8px;padding:10px;min-height:64px}
+.row-icon{width:34px;height:34px}
+.row-title{font-size:14px}
+.chev{width:14px}
+.pill{font-size:11px;padding:3px 7px}
+}
+@media(max-width:370px){.search{display:grid;gap:4px}.row .chev{display:none}.brand h1{font-size:18px}}
+.wave{mask-image:linear-gradient(to right,transparent,#000 30%)}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+  <symbol id="i-s0" viewBox="0 0 24 24"><path d="M7 21v-5A8 8 0 1 1 19 9l2 5h-3v4h-5v3M12 5l-3 5h4l-2 4"/></symbol><symbol id="i-s1" viewBox="0 0 24 24"><path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9M18 5h3m-3 4h2"/></symbol><symbol id="i-s2" viewBox="0 0 24 24"><path d="M12 3v8m0-3L8 12m4-4 4 4M9 8Q5 6 3 14t6 5V8m6 0q4-2 6 6t-6 5V8"/></symbol><symbol id="i-s3" viewBox="0 0 24 24"><path d="M5 3q8 8-2 18M19 3q-8 8 2 18M12 9v6m-3-3h6"/></symbol><symbol id="i-s4" viewBox="0 0 24 24"><path d="M2 8q5-5 10 0t10 0M2 14q5-5 10 0t10 0M5 20q3-3 7 0"/></symbol><symbol id="i-s5" viewBox="0 0 24 24"><path d="M12 2Q4 12 4 15a8 7 0 0 0 16 0Q20 12 12 2M8 15q0 3 3 3"/></symbol><symbol id="i-s6" viewBox="0 0 24 24"><path d="M5 5h9q7 0 7 7t-7 7H3m5-5-5 5 5 4"/></symbol><symbol id="i-s7" viewBox="0 0 24 24"><path d="M9 2v6c0 8 6-5 11 1s-2 14-9 10q-6-4-6 3H2q0-7 5-7t0-7V2"/></symbol><symbol id="i-s8" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h17a2 2 0 1 0-2-2M5 16h10a3 3 0 1 1-3 3"/></symbol><symbol id="i-s9" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M10 11h.2m4 2h.2"/></symbol><symbol id="i-s10" viewBox="0 0 24 24"><path d="M3 18 6 5l4-2 3 4-4 2-1 5c8-9 20 5 7 6H6Z"/></symbol><symbol id="i-s11" viewBox="0 0 24 24"><path d="M5 3q-3 4 1 10l1 8M19 3q3 4-1 10l-1 8M12 3v17M10 7h4m-4 4h4m-4 4h4"/></symbol><symbol id="i-s12" viewBox="0 0 24 24"><path d="M2 7h17v10H2zM22 10v4M6 10v4"/></symbol><symbol id="i-s13" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11M18 3v6m-3-3h6"/></symbol><symbol id="i-s14" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0M1 12h6l3-5 4 10 3-5h6"/></symbol><symbol id="i-s15" viewBox="0 0 24 24"><path d="M11 2 6 13q-1 4 8 3M17 9q4 8-2 8M9 19v2"/></symbol><symbol id="i-s16" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol><symbol id="i-s17" viewBox="0 0 24 24"><path d="M12 2Q4 12 4 15a8 7 0 0 0 16 0Q20 12 12 2M12 11v7m-3-4h6"/></symbol><symbol id="i-s18" viewBox="0 0 24 24"><path d="M4 17V6q0-3 3-3h10q3 0 3 3v9q0 3-3 3h-5v4M8 7h7a2 2 0 0 1 0 4h-5a2 2 0 1 0 0 4h5"/></symbol><symbol id="i-s19" viewBox="0 0 24 24"><path d="M12 12c1-4 6 0 3 3s-9 0-8-5 10-8 14 0-6 15-14 10Q0 16 3 7"/></symbol><symbol id="i-s20" viewBox="0 0 24 24"><path d="M8 3v7q0 4-6 5v5M16 3v7q0 4 6 5v5M9 16h6m-5 4h4"/></symbol><symbol id="i-s21" viewBox="0 0 24 24"><path d="M3 3v6q3 5 6 0V3M6 3v18M19 21V3q-5 3-4 11h4"/></symbol><symbol id="i-s22" viewBox="0 0 24 24"><path d="M6 2l2 8-5 10m12-18 1 6q6 5-1 9l-2 5M14 11l-2 3"/></symbol><symbol id="i-s23" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4"/></symbol><symbol id="i-s24" viewBox="0 0 24 24"><path d="M3 6q9-4 18 0v12q-9 4-18 0ZM7 10h1m4 4h1m3-5h1M7 16h1"/></symbol><symbol id="i-s25" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5Z"/></symbol></defs>
+</svg>
+
+<header class="top">
+  <div class="wrap top-in">
+    <span class="mark" aria-hidden="true"><svg class="ic"><use href="#i-cross"/></svg></span>
+    <div class="brand">
+      <h1>Consultório Médico Virtual</h1>
+      <p>Orientações gerais sobre sintomas</p>
+    </div>
+  <nav class="tabs" aria-label="Navegação principal">
+  <div class="wrap tabs-in">
+    <button type="button" class="tab" id="tab-home" data-tab="home" aria-current="page">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Consultar</span>
+    </button>
+    <button type="button" class="tab" id="tab-history" data-tab="history">
+      <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Histórico</span>
+    </button>
+    <a class="tab tab-sos" href="tel:192" aria-label="Emergência: ligar para o SAMU, 192">
+      <svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>SAMU 192</span>
+    </a>
+  </div>
+</nav></div>
+</header>
+
+<main class="wrap main" id="main">
+  <section id="view-home">
+    <div class="hero"><svg class="wave" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true"><path d="M0 270 C250 290 340 -90 620 28"/><path d="M0 268 C250 281 340 -79 620 23"/><path d="M0 266 C250 272 340 -68 620 18"/><path d="M0 264 C250 263 340 -57 620 13"/><path d="M0 262 C250 254 340 -46 620 8"/><path d="M0 260 C250 245 340 -35 620 3"/><path d="M0 258 C250 236 340 -24 620 -2"/><path d="M0 256 C250 227 340 -13 620 -7"/><path d="M0 254 C250 218 340 -2 620 -12"/><path d="M0 252 C250 209 340 9 620 -17"/><path d="M0 250 C250 200 340 20 620 -22"/><path d="M0 248 C250 191 340 31 620 -27"/><path d="M0 246 C250 182 340 42 620 -32"/><path d="M0 244 C250 173 340 53 620 -37"/><path d="M0 242 C250 164 340 64 620 -42"/><path d="M0 240 C250 155 340 75 620 -47"/><path d="M0 238 C250 146 340 86 620 -52"/><path d="M0 236 C250 137 340 97 620 -57"/><path d="M0 234 C250 128 340 108 620 -62"/><path d="M0 232 C250 119 340 119 620 -67"/><path d="M0 230 C250 110 340 130 620 -72"/><path d="M0 228 C250 101 340 141 620 -77"/><path d="M0 226 C250 92 340 152 620 -82"/><path d="M0 224 C250 83 340 163 620 -87"/><path d="M0 222 C250 74 340 174 620 -92"/><path d="M0 220 C250 65 340 185 620 -97"/><path d="M0 218 C250 56 340 196 620 -102"/><path d="M0 216 C250 47 340 207 620 -107"/><path d="M0 214 C250 38 340 218 620 -112"/><path d="M0 212 C250 29 340 229 620 -117"/><path d="M0 210 C250 20 340 240 620 -122"/><path d="M0 208 C250 11 340 251 620 -127"/><path d="M0 206 C250 2 340 262 620 -132"/></svg><h2>O que você está sentindo?</h2><form id="form" class="search" role="search" aria-label="Buscar sintoma" autocomplete="off">
+      <div class="field">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <label class="sr-only" for="q">Sintoma</label>
+        <input id="q" name="q" type="search" inputmode="search" enterkeyhint="search"
+               placeholder="Buscar sintoma" autocapitalize="none" autocorrect="off"
+               spellcheck="false" maxlength="60">
+        <button type="button" id="clear" class="icon-btn" aria-label="Limpar busca" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <button type="submit" class="btn btn-primary">Consultar</button>
+    </form></div>
+    <p id="status" class="status" role="status" hidden></p>
+
+    <div class="list-head">
+      <h2>Lista de sintomas</h2>
+      <span id="count" class="muted" aria-live="polite"></span>
+    </div>
+    <ul id="list" class="list"></ul>
+    <div id="nomatch" class="empty" hidden>
+      <p id="nomatch-text"></p>
+      <button type="button" id="suggest" class="btn btn-primary" hidden></button>
+      <button type="button" id="showall" class="btn btn-ghost">Ver todos os sintomas</button>
+    </div>
+    <p class="foot">Apenas informativo. Não substitui consulta médica. Em emergência, ligue 192.</p>
+  </section>
+
+  <section id="view-result" hidden>
+    <button type="button" id="back" class="btn btn-ghost back">
+      <svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Voltar
+    </button>
+    <article id="result" class="sheet"></article>
+    <div class="actions">
+      <button type="button" id="share" class="btn btn-primary">
+        <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartilhar
+      </button>
+    </div>
+    <textarea id="share-text" class="share-text" readonly hidden aria-label="Texto do resultado para copiar"></textarea>
+  </section>
+
+  <section id="view-history" hidden>
+    <div class="list-head">
+      <h2>Histórico</h2>
+      <span class="muted">Salvo só neste aparelho</span>
+    </div>
+    <ul id="hist" class="list"></ul>
+    <div id="hist-empty" class="empty">
+      <p>Nenhuma consulta ainda. Os sintomas que você consultar aparecem aqui, do mais recente para o mais antigo.</p>
+      <button type="button" id="empty-go" class="btn btn-primary">Escolher um sintoma</button>
+    </div>
+    <div id="hist-actions" class="actions" hidden>
+      <button type="button" id="hist-clear" class="btn btn-ghost">Apagar histórico</button>
+      <div id="hist-confirm" class="confirm" hidden>
+        <span>Apagar todo o histórico?</span>
+        <button type="button" id="hist-no" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="hist-yes" class="btn btn-danger">Apagar</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const SINTOMAS = {
+ "dor de cabeça": {
+  "icone": "🤕",
+  "gravidade": "moderada",
+  "acoes": [
+   "Descanse em ambiente escuro e silencioso",
+   "Hidrate‑se bem (ao menos 2 copos d'água agora)",
+   "Evite telas e luzes fortes",
+   "Compressa fria ou quente na testa/nuca conforme preferir"
+  ],
+  "medicacoes": [
+   "Paracetamol 500–1000 mg",
+   "Ibuprofeno 400 mg (com alimento)"
+  ],
+  "tipos": [
+   "Analgésicos",
+   "Anti‑inflamatórios"
+  ],
+  "alerta": null,
+  "quando_medico": "Dor muito intensa, súbita ('a pior da vida'), ou que piora progressivamente."
+ },
+ "febre": {
+  "icone": "🌡️",
+  "gravidade": "moderada",
+  "acoes": [
+   "Mantenha‑se hidratado (água, soro oral, chás)",
+   "Use roupas leves e ambiente ventilado",
+   "Banho morno (não frio) para conforto",
+   "Monitore a temperatura a cada 2 horas"
+  ],
+  "medicacoes": [
+   "Paracetamol 500–750 mg",
+   "Dipirona 500–1000 mg"
+  ],
+  "tipos": [
+   "Antipiréticos"
+  ],
+  "alerta": "⚠️ Febre acima de 39,5 °C, convulsão ou febre em bebês: procure pronto-socorro.",
+  "quando_medico": "Febre persistente por mais de 3 dias ou acima de 39,5 °C."
+ },
+ "tosse": {
+  "icone": "😮‍💨",
+  "gravidade": "leve",
+  "acoes": [
+   "Beba líquidos quentes com mel e limão",
+   "Use umidificador ou vaporizador no quarto",
+   "Evite fumaça, poeira e ar condicionado direto",
+   "Eleve levemente o cabeceiro da cama"
+  ],
+  "medicacoes": [
+   "Xarope expectorante (tosse produtiva)",
+   "Xarope antitussígeno (tosse seca)"
+  ],
+  "tipos": [
+   "Expectorantes",
+   "Antitussígenos"
+  ],
+  "alerta": "⚠️ Tosse com sangue ou dificuldade de respirar: procure médico imediatamente.",
+  "quando_medico": "Tosse por mais de 2 semanas, com sangue ou com falta de ar."
+ },
+ "dor de garganta": {
+  "icone": "🔴",
+  "gravidade": "leve",
+  "acoes": [
+   "Gargarejo com água morna + sal (1 col. chá) por 30 s, 3x/dia",
+   "Beba líquidos quentes (chá de mel com própolis)",
+   "Chupe pastilhas anestésicas",
+   "Evite falar em excesso e ar frio"
+  ],
+  "medicacoes": [
+   "Ibuprofeno 400 mg",
+   "Pastilhas com benzocaína"
+  ],
+  "tipos": [
+   "Anti‑inflamatórios",
+   "Anestésicos locais"
+  ],
+  "alerta": null,
+  "quando_medico": "Dificuldade de engolir, febre alta ou placas brancas na garganta."
+ },
+ "náusea": {
+  "icone": "🤢",
+  "gravidade": "leve",
+  "acoes": [
+   "Coma alimentos leves (bolacha água e sal, torrada)",
+   "Chá de gengibre ou hortelã‑pimenta",
+   "Evite odores fortes e movimentos bruscos",
+   "Sente‑se ereto ou deite de lado"
+  ],
+  "medicacoes": [
+   "Dimenidrinato (Dramin) 50 mg"
+  ],
+  "tipos": [
+   "Anti‑eméticos"
+  ],
+  "alerta": null,
+  "quando_medico": "Náusea persistente por mais de 2 dias ou acompanhada de vômitos frequentes."
+ },
+ "diarreia": {
+  "icone": "💧",
+  "gravidade": "moderada",
+  "acoes": [
+   "Soro oral caseiro: 1 L água + 1 col. sopa de açúcar + 1 col. chá de sal",
+   "Dieta BRAT: banana, arroz, maçã cozida, torrada",
+   "Evite leite, gorduras e alimentos crus",
+   "Lave bem as mãos após cada ida ao banheiro"
+  ],
+  "medicacoes": [
+   "Loperamida 2 mg (uso cauteloso, máx 2 dias)"
+  ],
+  "tipos": [
+   "Antidiarreicos"
+  ],
+  "alerta": "⚠️ Diarreia com sangue, febre alta ou sinais de desidratação: procure médico.",
+  "quando_medico": "Diarreia com sangue, duração superior a 3 dias ou sinais de desidratação."
+ },
+ "vômito": {
+  "icone": "🤮",
+  "gravidade": "moderada",
+  "acoes": [
+   "Pequenos goles de líquido frio a cada 5 minutos",
+   "Descanse o estômago por 30 min após vômito",
+   "Compressa fria na testa",
+   "Retome alimentação com alimentos leves"
+  ],
+  "medicacoes": [
+   "Metoclopramida 10 mg",
+   "Dimenidrinato (Dramin) 50 mg"
+  ],
+  "tipos": [
+   "Anti‑eméticos"
+  ],
+  "alerta": null,
+  "quando_medico": "Vômitos por mais de 24 h ou incapacidade de manter líquidos."
+ },
+ "dor de estômago": {
+  "icone": "😣",
+  "gravidade": "leve",
+  "acoes": [
+   "Evite alimentos irritantes (café, álcool, pimenta)",
+   "Chá de camomila ou erva‑doce",
+   "Aplique bolsa de água quente no abdômen",
+   "Faça refeições menores e mais frequentes"
+  ],
+  "medicacoes": [
+   "Hidróxido de alumínio/magnésio (antiácido)",
+   "Omeprazol 20 mg (se indicado)"
+  ],
+  "tipos": [
+   "Antiácidos",
+   "Inibidores de bomba de prótons"
+  ],
+  "alerta": "⚠️ Dor abdominal intensa e repentina: procure emergência.",
+  "quando_medico": "Dor intensa, súbita, ou que piora ao longo das horas."
+ },
+ "resfriado": {
+  "icone": "🤧",
+  "gravidade": "leve",
+  "acoes": [
+   "Descanse e evite esforços físicos",
+   "Beba bastante líquido (2–3 L/dia)",
+   "Use soro nasal fisiológico 3x/dia",
+   "Lave as mãos com frequência"
+  ],
+  "medicacoes": [
+   "Analgésicos",
+   "Descongestionantes nasais"
+  ],
+  "tipos": [
+   "Descongestionantes",
+   "Antihistamínicos"
+  ],
+  "alerta": null,
+  "quando_medico": "Sintomas que não melhoram em 10 dias ou febre alta associada."
+ },
+ "gripe": {
+  "icone": "🤒",
+  "gravidade": "moderada",
+  "acoes": [
+   "Repouso absoluto nos primeiros dias",
+   "Hidratação intensa",
+   "Monitore temperatura a cada 4 horas",
+   "Isolamento para evitar contágio"
+  ],
+  "medicacoes": [
+   "Oseltamivir (se prescrito nas primeiras 48 h)",
+   "Paracetamol ou dipirona"
+  ],
+  "tipos": [
+   "Antivirais",
+   "Antipiréticos"
+  ],
+  "alerta": "⚠️ Grupo de risco (idosos, gestantes, imunodeprimidos): consulte médico logo.",
+  "quando_medico": "Grupo de risco, piora após melhora inicial ou dificuldade de respirar."
+ },
+ "dor muscular": {
+  "icone": "💪",
+  "gravidade": "leve",
+  "acoes": [
+   "Repouso do músculo afetado",
+   "Gelo nas primeiras 24 h, calor após",
+   "Alongamentos leves e massagem",
+   "Evite sobrecarga"
+  ],
+  "medicacoes": [
+   "Ibuprofeno 400 mg",
+   "Paracetamol 500 mg"
+  ],
+  "tipos": [
+   "Anti‑inflamatórios",
+   "Analgésicos"
+  ],
+  "alerta": null,
+  "quando_medico": "Dor intensa sem melhora em 1 semana ou acompanhada de inchaço."
+ },
+ "dor nas costas": {
+  "icone": "🦴",
+  "gravidade": "moderada",
+  "acoes": [
+   "Mantenha postura correta ao sentar e deitar",
+   "Compressas quentes por 20 min, 3x/dia",
+   "Alongamentos suaves para lombar",
+   "Evite levantar peso"
+  ],
+  "medicacoes": [
+   "Ibuprofeno 400 mg",
+   "Paracetamol 500 mg"
+  ],
+  "tipos": [
+   "Analgésicos",
+   "Anti‑inflamatórios"
+  ],
+  "alerta": null,
+  "quando_medico": "Dor com irradiação para perna, formigamento ou incontinência urinária."
+ },
+ "fadiga": {
+  "icone": "😴",
+  "gravidade": "leve",
+  "acoes": [
+   "Priorize sono de qualidade (7–9 h)",
+   "Alimentação equilibrada com ferro e vitaminas",
+   "Exercícios leves (caminhada 20 min/dia)",
+   "Reduza estresse e cafeína excessiva"
+  ],
+  "medicacoes": [
+   "Suplementos vitamínicos se houver deficiência comprovada"
+  ],
+  "tipos": [
+   "Vitaminas e minerais"
+  ],
+  "alerta": "⚠️ Fadiga persistente sem causa aparente: realize exames de sangue.",
+  "quando_medico": "Cansaço extremo sem melhora com repouso por mais de 2 semanas."
+ },
+ "insônia": {
+  "icone": "🌙",
+  "gravidade": "leve",
+  "acoes": [
+   "Mantenha horário fixo para dormir e acordar",
+   "Evite telas 1 h antes de dormir",
+   "Evite cafeína após 14 h",
+   "Pratique respiração 4‑7‑8 antes de dormir"
+  ],
+  "medicacoes": [
+   "Melatonina 0,5–3 mg (30 min antes de dormir)"
+  ],
+  "tipos": [
+   "Suplementos de melatonina"
+  ],
+  "alerta": null,
+  "quando_medico": "Insônia crônica (mais de 3 meses) afetando qualidade de vida."
+ },
+ "ansiedade": {
+  "icone": "😰",
+  "gravidade": "moderada",
+  "acoes": [
+   "Respiração 4‑7‑8: inspire 4 s, segure 7 s, expire 8 s",
+   "Exercícios aeróbicos regulares (30 min/dia)",
+   "Mindfulness e meditação guiada",
+   "Reduza consumo de cafeína e álcool"
+  ],
+  "medicacoes": [
+   "Ansiolíticos apenas sob prescrição médica"
+  ],
+  "tipos": [
+   "Ansiolíticos"
+  ],
+  "alerta": "⚠️ Crises de pânico frequentes ou ansiedade debilitante: procure psiquiatra.",
+  "quando_medico": "Crises de pânico, ansiedade que impede atividades diárias."
+ },
+ "sangramento nasal": {
+  "icone": "🩸",
+  "gravidade": "leve",
+  "acoes": [
+   "Sente‑se e incline a cabeça levemente para FRENTE (não para trás)",
+   "Aperte as narinas firmemente por 10–15 minutos",
+   "Aplique gelo envolto em pano na ponte do nariz",
+   "Respire pela boca durante a compressão"
+  ],
+  "medicacoes": [
+   "Não use medicamento sem orientação"
+  ],
+  "tipos": [
+   "Tratamento local (compressão)"
+  ],
+  "alerta": "⚠️ Sangramento que não cessa após 20 min ou recorrente: procure médico.",
+  "quando_medico": "Sangramento espontâneo frequente ou que não cessa após 20 minutos."
+ },
+ "visão turva": {
+  "icone": "👁️",
+  "gravidade": "moderada",
+  "acoes": [
+   "Descanse os olhos: regra 20‑20‑20",
+   "Evite telas por algumas horas",
+   "Mantenha boa iluminação ao ler",
+   "Pisque com frequência para lubrificar"
+  ],
+  "medicacoes": [
+   "Colírios lubrificantes sem preservante"
+  ],
+  "tipos": [
+   "Colírios",
+   "Tratamento oftalmológico"
+  ],
+  "alerta": "⚠️ Visão turva súbita, dor intensa no olho ou perda parcial: emergência.",
+  "quando_medico": "Visão turva súbita, com dor ocular ou perda de campo visual."
+ },
+ "dor ao urinar": {
+  "icone": "🚿",
+  "gravidade": "moderada",
+  "acoes": [
+   "Beba ao menos 2 L de água por dia",
+   "Evite café, álcool e alimentos picantes",
+   "Higiene íntima adequada",
+   "Use roupa íntima de algodão"
+  ],
+  "medicacoes": [
+   "Analgésicos urinários (fenazopiridina)",
+   "Antibióticos somente se prescrito"
+  ],
+  "tipos": [
+   "Antibióticos",
+   "Analgésicos urinários"
+  ],
+  "alerta": "⚠️ Dor ao urinar com febre ou dor lombar: pode ser infecção renal.",
+  "quando_medico": "Febre associada, dor lombar ou sangue na urina."
+ },
+ "prisão de ventre": {
+  "icone": "😖",
+  "gravidade": "leve",
+  "acoes": [
+   "Beba 2–3 L de água por dia",
+   "Aumente fibras: frutas, legumes, aveia, sementes",
+   "Caminhada de 20–30 min/dia",
+   "Estabeleça rotina para ir ao banheiro"
+  ],
+  "medicacoes": [
+   "Lactulose 15–30 mL",
+   "Bisacodil 5–10 mg (uso ocasional)"
+  ],
+  "tipos": [
+   "Laxantes"
+  ],
+  "alerta": null,
+  "quando_medico": "Obstipação por mais de 1 semana, com dor intensa ou sangue nas fezes."
+ },
+ "tontura": {
+  "icone": "🌀",
+  "gravidade": "moderada",
+  "acoes": [
+   "Sente‑se ou deite‑se imediatamente",
+   "Evite movimentos bruscos da cabeça",
+   "Hidrate‑se bem",
+   "Permaneça em local seguro até a tontura passar"
+  ],
+  "medicacoes": [
+   "Dimenidrinato (Dramin)",
+   "Betaistina se prescrita"
+  ],
+  "tipos": [
+   "Antivertiginosos"
+  ],
+  "alerta": "⚠️ Tontura com dor no peito, fala arrastada ou fraqueza: emergência.",
+  "quando_medico": "Tontura súbita intensa, com outros sintomas neurológicos."
+ },
+ "rigidez no pescoço": {
+  "icone": "🦒",
+  "gravidade": "leve",
+  "acoes": [
+   "Compressa quente por 15–20 min",
+   "Alongamentos suaves e lentos do pescoço",
+   "Ajuste altura do travesseiro",
+   "Evite postura prolongada na tela"
+  ],
+  "medicacoes": [
+   "Ibuprofeno 400 mg",
+   "Relaxante muscular (ciclobenzaprina) se prescrito"
+  ],
+  "tipos": [
+   "Anti‑inflamatórios",
+   "Relaxantes musculares"
+  ],
+  "alerta": "⚠️ Rigidez com febre alta e dor de cabeça intensa: risco de meningite — emergência.",
+  "quando_medico": "Rigidez com febre alta, dor de cabeça intensa ou fotofobia."
+ },
+ "perda de apetite": {
+  "icone": "🍽️",
+  "gravidade": "leve",
+  "acoes": [
+   "Coma porções menores e mais frequentes (5–6x/dia)",
+   "Prefira alimentos de fácil digestão",
+   "Evite líquidos durante as refeições",
+   "Capriche na apresentação e cheiro dos alimentos"
+  ],
+  "medicacoes": [
+   "Estimulantes de apetite somente sob prescrição"
+  ],
+  "tipos": [
+   "Estimulantes de apetite"
+  ],
+  "alerta": "⚠️ Perda de apetite prolongada com perda de peso: consulte médico.",
+  "quando_medico": "Perda de apetite com emagrecimento sem causa aparente."
+ },
+ "dor no joelho": {
+  "icone": "🦵",
+  "gravidade": "moderada",
+  "acoes": [
+   "Repouso e evite impactos",
+   "Gelo por 15 min nas primeiras 48 h",
+   "Eleve a perna ao repouso",
+   "Use joelheira de suporte se disponível"
+  ],
+  "medicacoes": [
+   "Ibuprofeno 400 mg",
+   "Paracetamol 500 mg"
+  ],
+  "tipos": [
+   "Anti‑inflamatórios"
+  ],
+  "alerta": "⚠️ Joelho inchado com incapacidade de apoiar peso: procure ortopedista.",
+  "quando_medico": "Joelho travado, inchado com incapacidade de apoiar peso."
+ },
+ "palpitações": {
+  "icone": "💓",
+  "gravidade": "moderada",
+  "acoes": [
+   "Sente‑se e respire profundamente",
+   "Evite cafeína, energéticos e estimulantes",
+   "Monitore frequência cardíaca",
+   "Manobra de Valsalva: inspire, feche nariz e boca e force levemente"
+  ],
+  "medicacoes": [
+   "Betabloqueadores somente sob prescrição médica"
+  ],
+  "tipos": [
+   "Antiarrítmicos"
+  ],
+  "alerta": "⚠️ Palpitações com desmaio, dor no peito ou falta de ar: emergência cardíaca.",
+  "quando_medico": "Palpitações frequentes, com desmaio ou associadas a dor no peito."
+ },
+ "erupção cutânea com coceira": {
+  "icone": "🔴",
+  "gravidade": "leve",
+  "acoes": [
+   "Mantenha a pele limpa, seca e fresca",
+   "Evite coçar (corte a unha curta para minimizar dano)",
+   "Use roupas de algodão folgadas",
+   "Aplique compressa fria para aliviar coceira"
+  ],
+  "medicacoes": [
+   "Loratadina 10 mg (antialérgico)",
+   "Creme de hidrocortisona 1 % (uso externo)"
+  ],
+  "tipos": [
+   "Antihistamínicos",
+   "Corticoides tópicos"
+  ],
+  "alerta": "⚠️ Inchaço no rosto, lábios ou dificuldade de respirar: anafilaxia — emergência.",
+  "quando_medico": "Inchaço no rosto, dificuldade de respirar ou piora progressiva."
+ },
+ "dor no peito": {
+  "icone": "❤️",
+  "gravidade": "alta",
+  "acoes": [
+   "Pare imediatamente toda atividade física",
+   "Sente‑se ou deite‑se em posição confortável",
+   "Afrouxe roupas apertadas",
+   "Chame socorro (SAMU 192) se a dor persistir mais de 5 minutos"
+  ],
+  "medicacoes": [
+   "⛔ Não tome nenhum medicamento sem orientação médica"
+  ],
+  "tipos": [
+   "⚠️ Emergência médica"
+  ],
+  "alerta": "🚨 DOR NO PEITO PODE SER INFARTO. Ligue 192 (SAMU) ou vá à emergência AGORA.",
+  "quando_medico": "IMEDIATAMENTE — ligue 192 (SAMU)."
+ }
+};
+  const AVISO = 'Este aplicativo é apenas informativo e não substitui uma consulta médica. ' +
+    'As doses citadas são para adultos; para crianças, gestantes e idosos, consulte um profissional de saúde. ' +
+    'Em caso de emergência, ligue 192 (SAMU).';
+  const LABEL = { leve: 'Leve', moderada: 'Moderada', alta: 'Alta' };
+  const HIST_KEY = 'consultorio_historico';
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  const $ = (sel) => document.querySelector(sel);
+
+  /* ---------- texto ---------- */
+  const norm = (s) => String(s).toLowerCase().normalize('NFD')
+    .replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = (d) => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() +
+    ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+  const NAMES = Object.keys(SINTOMAS).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const NORM = {};
+  NAMES.forEach((n) => { NORM[n] = norm(n); });
+
+  /* ---------- busca aproximada (mesma ideia do difflib, corte 0,45) ---------- */
+  function longest(a, b) {
+    let best = 0, endA = 0, endB = 0;
+    let prev = new Array(b.length + 1).fill(0);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = new Array(b.length + 1).fill(0);
+      for (let j = 1; j <= b.length; j++) {
+        if (a[i - 1] === b[j - 1]) {
+          cur[j] = prev[j - 1] + 1;
+          if (cur[j] > best) { best = cur[j]; endA = i; endB = j; }
+        }
+      }
+      prev = cur;
+    }
+    return { len: best, a: endA - best, b: endB - best };
+  }
+  function matched(a, b) {
+    if (!a || !b) return 0;
+    const m = longest(a, b);
+    if (!m.len) return 0;
+    return m.len +
+      matched(a.slice(0, m.a), b.slice(0, m.b)) +
+      matched(a.slice(m.a + m.len), b.slice(m.b + m.len));
+  }
+  const ratio = (a, b) => {
+    const t = a.length + b.length;
+    return t ? (2 * matched(a, b)) / t : 1;
+  };
+  function fuzzy(q) {
+    const nq = norm(q);
+    if (!nq) return null;
+    let best = null, bestScore = 0;
+    NAMES.forEach((n) => {
+      const s = ratio(NORM[n], nq);
+      if (s >= 0.45 && (s > bestScore || (s === bestScore && n > best))) { best = n; bestScore = s; }
+    });
+    return best;
+  }
+  function resolve(q) {
+    const nq = norm(q);
+    if (!nq) return { type: 'empty' };
+    const exact = NAMES.find((n) => NORM[n] === nq);
+    if (exact) return { type: 'ok', name: exact };
+    const subs = NAMES.filter((n) => NORM[n].includes(nq));
+    if (subs.length === 1) return { type: 'ok', name: subs[0] };
+    if (subs.length > 1) return { type: 'many', names: subs };
+    const f = fuzzy(q);
+    return f ? { type: 'ok', name: f, fuzzy: true } : { type: 'none' };
+  }
+
+  /* ---------- DOM ---------- */
+  function h(tag, props) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        const v = props[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') el.className = v;
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (let i = 2; i < arguments.length; i++) {
+      [].concat(arguments[i]).forEach((kid) => {
+        if (kid === null || kid === undefined || kid === false) return;
+        el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+      });
+    }
+    return el;
+  }
+  function ic(id, cls) {
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'ic' + (cls ? ' ' + cls : ''));
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(SVGNS, 'use');
+    use.setAttribute('href', '#i-' + id);
+    svg.append(use);
+    return svg;
+  }
+  const pill = (g, long) => h('span', { class: 'pill ' + g },
+    long ? 'Gravidade ' + LABEL[g].toLowerCase() : LABEL[g]);
+
+  /* ---------- histórico (fica só neste aparelho) ---------- */
+  function loadHist() {
+    try {
+      const raw = window.localStorage.getItem(HIST_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter((x) => x && SINTOMAS[x.sintoma]) : [];
+    } catch (e) { return []; }
+  }
+  function saveHist() {
+    try { window.localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch (e) { /* sem armazenamento */ }
+  }
+  let hist = loadHist();
+  function addHistory(name, typed) {
+    hist.push({ data: stamp(new Date()), digitado: typed, sintoma: name, gravidade: SINTOMAS[name].gravidade });
+    if (hist.length > 200) hist = hist.slice(-200);
+    saveHist();
+  }
+
+  /* ---------- estado e telas ---------- */
+  const views = { home: $('#view-home'), result: $('#view-result'), history: $('#view-history') };
+  const input = $('#q');
+  const listEl = $('#list');
+  const histEl = $('#hist');
+  let currentTab = 'home';
+  let shownName = null;
+  let pushed = false;
+  let savedScroll = 0;
+  let toastTimer = 0;
+
+  function showView(v) {
+    Object.keys(views).forEach((k) => { views[k].hidden = k !== v; });
+    const active = v === 'result' ? currentTab : v;
+    document.querySelectorAll('.tab[data-tab]').forEach((b) => {
+      if (b.dataset.tab === active) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+  }
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  function setStatus(msg) {
+    const s = $('#status');
+    s.textContent = msg || '';
+    s.hidden = !msg;
+  }
+
+  /* ---------- lista de sintomas ---------- */
+  function row(name, sub) {
+    const d = SINTOMAS[name];
+    return h('li', null,
+      h('button', { class: 'row', type: 'button', 'data-name': name },
+        h('span', { class: 'row-icon', 'aria-hidden': 'true' }, ic('s'+Object.keys(SINTOMAS).indexOf(name))),
+        h('span', { class: 'row-main' },
+          h('span', { class: 'row-title' }, cap(name)),
+          sub ? h('span', { class: 'row-sub' }, sub) : null),
+        pill(d.gravidade),
+        ic('chevron', 'chev')));
+  }
+  function renderList(q) {
+    const nq = norm(q);
+    const names = nq ? NAMES.filter((n) => NORM[n].includes(nq)) : NAMES;
+    listEl.replaceChildren(...names.map((n) => row(n)));
+    listEl.hidden = names.length === 0;
+    $('#count').textContent = nq ? names.length + ' de ' + NAMES.length : NAMES.length + ' disponíveis';
+    const nm = $('#nomatch');
+    nm.hidden = names.length !== 0;
+    if (!names.length) {
+      $('#nomatch-text').textContent = 'Nenhum sintoma com “' + q.trim() + '”.';
+      const f = fuzzy(q);
+      const b = $('#suggest');
+      b.hidden = !f;
+      if (f) { b.textContent = 'Você quis dizer “' + cap(f) + '”?'; b.dataset.name = f; }
+    }
+  }
+
+  /* ---------- resultado ---------- */
+  function sec(title, content) {
+    return h('section', { class: 'sec' }, h('h3', null, title), content);
+  }
+  function alertBox(d) {
+    const strong = d.gravidade === 'alta';
+    const box = h('div', { class: 'alert' + (strong ? ' strong' : ''), role: 'alert' }, h('p', null, d.alerta));
+    if (strong) box.append(h('a', { class: 'btn btn-call', href: 'tel:192' }, ic('phone'), 'Ligar 192'));
+    return box;
+  }
+  function buildResult(name, typed, approx) {
+    const d = SINTOMAS[name];
+    shownName = name;
+    $('#share-text').hidden = true;
+    $('#result').replaceChildren(...[
+      h('header', { class: 'r-head' },
+        h('span', { class: 'r-icon', 'aria-hidden': 'true' }, ic('s'+Object.keys(SINTOMAS).indexOf(name))),
+        h('div', { class: 'r-titles' },
+          h('h2', { id: 'r-title', tabindex: '-1' }, cap(name)),
+          pill(d.gravidade, true))),
+      approx && typed ? h('p', { class: 'note' }, 'Você digitou “' + typed + '”. Este é o resultado mais próximo.') : null,
+      d.alerta ? alertBox(d) : null,
+      sec('O que fazer agora', h('ul', { class: 'bul' }, d.acoes.map((t) => h('li', null, t)))),
+      sec('Medicações comuns', h('ul', { class: 'bul' }, d.medicacoes.map((t) => h('li', null, t)))),
+      sec('Tipos de medicamento', h('div', { class: 'chips' }, d.tipos.map((t) => h('span', { class: 'chip' }, t)))),
+      sec('Quando procurar um médico', h('p', null, d.quando_medico)),
+      h('p', { class: 'aviso' }, AVISO)
+    ].filter(Boolean));
+  }
+  function openResult(name, o) {
+    o = o || {};
+    if (!SINTOMAS[name]) return;
+    if (!pushed) savedScroll = window.scrollY || 0;
+    buildResult(name, o.typed, o.fuzzy);
+    if (o.log) addHistory(name, o.typed || name);
+    showView('result');
+    try { window.history.pushState({ view: 'result', name: name }, ''); pushed = true; } catch (e) { pushed = false; }
+    window.scrollTo(0, 0);
+    const t = $('#r-title');
+    if (t) t.focus({ preventScroll: true });
+  }
+  function closeResult() {
+    showView(currentTab);
+    window.scrollTo(0, savedScroll);
+  }
+  function resultText(name) {
+    const d = SINTOMAS[name];
+    const L = [d.icone + '  ' + cap(name), 'Gravidade: ' + d.gravidade.toUpperCase()];
+    if (d.alerta) L.push(d.alerta);
+    L.push('', 'O que fazer agora');
+    d.acoes.forEach((t) => L.push('  • ' + t));
+    L.push('', 'Medicações comuns');
+    d.medicacoes.forEach((t) => L.push('  • ' + t));
+    L.push('', 'Tipos de medicamento', '  ' + d.tipos.join(', '));
+    L.push('', 'Quando procurar um médico', '  ' + d.quando_medico);
+    L.push('', AVISO);
+    return L.join('\n');
+  }
+  async function onShare() {
+    if (!shownName) return;
+    const text = resultText(shownName);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Consultório Médico Virtual: ' + cap(shownName), text: text });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Resultado copiado.');
+      return;
+    } catch (err) { /* sem permissão de área de transferência */ }
+    const ta = $('#share-text');
+    ta.value = text;
+    ta.hidden = false;
+    ta.focus();
+    ta.select();
+    toast('Selecione o texto e copie.');
+  }
+
+  /* ---------- histórico na tela ---------- */
+  function resetConfirm() {
+    $('#hist-clear').hidden = false;
+    $('#hist-confirm').hidden = true;
+  }
+  function renderHistory() {
+    const items = hist.slice(-50).reverse();
+    histEl.replaceChildren(...items.map((x) => row(x.sintoma, x.data)));
+    histEl.hidden = items.length === 0;
+    $('#hist-empty').hidden = items.length > 0;
+    $('#hist-actions').hidden = items.length === 0;
+    resetConfirm();
+  }
+  function goTab(tab) {
+    currentTab = tab;
+    savedScroll = 0;
+    if (pushed) { pushed = false; try { window.history.back(); } catch (e) { /* ignora */ } }
+    if (tab === 'history') renderHistory();
+    showView(tab);
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- eventos ---------- */
+  input.addEventListener('input', () => {
+    $('#clear').hidden = !input.value;
+    setStatus('');
+    renderList(input.value);
+  });
+  $('#clear').addEventListener('click', () => {
+    input.value = '';
+    $('#clear').hidden = true;
+    setStatus('');
+    renderList('');
+    input.focus();
+  });
+  $('#form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) { setStatus('Digite um sintoma ou escolha um da lista.'); input.focus(); return; }
+    const r = resolve(q);
+    if (r.type === 'ok') { input.blur(); openResult(r.name, { typed: q, fuzzy: r.fuzzy, log: true }); }
+    else if (r.type === 'many') {
+      input.blur();
+      setStatus(r.names.length + ' sintomas combinam com “' + q + '”. Escolha um na lista.');
+    }
+  });
+  listEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.row');
+    if (b) openResult(b.dataset.name, { typed: input.value.trim() || b.dataset.name, log: true });
+  });
+  histEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.row');
+    if (b) openResult(b.dataset.name, { typed: b.dataset.name });
+  });
+  $('#suggest').addEventListener('click', (e) => {
+    openResult(e.currentTarget.dataset.name, { typed: input.value.trim(), fuzzy: true, log: true });
+  });
+  $('#showall').addEventListener('click', () => {
+    input.value = '';
+    $('#clear').hidden = true;
+    renderList('');
+  });
+  $('#back').addEventListener('click', () => {
+    if (pushed) { pushed = false; try { window.history.back(); return; } catch (e) { /* segue */ } }
+    closeResult();
+  });
+  $('#share').addEventListener('click', onShare);
+  document.querySelectorAll('.tab[data-tab]').forEach((b) => {
+    b.addEventListener('click', () => goTab(b.dataset.tab));
+  });
+  $('#empty-go').addEventListener('click', () => goTab('home'));
+  $('#hist-clear').addEventListener('click', () => {
+    $('#hist-clear').hidden = true;
+    $('#hist-confirm').hidden = false;
+    $('#hist-no').focus();
+  });
+  $('#hist-no').addEventListener('click', resetConfirm);
+  $('#hist-yes').addEventListener('click', () => {
+    hist = [];
+    saveHist();
+    renderHistory();
+    toast('Histórico apagado.');
+  });
+  window.addEventListener('popstate', (e) => {
+    const s = e.state;
+    if (s && s.view === 'result' && SINTOMAS[s.name]) {
+      buildResult(s.name);
+      showView('result');
+      pushed = true;
+      window.scrollTo(0, 0);
+    } else {
+      pushed = false;
+      closeResult();
+    }
+  });
+
+  /* ---------- início ---------- */
+  renderList('');
+  renderHistory();
+  showView('home');
+})();
+
+</script>
+</body>
+</html>
